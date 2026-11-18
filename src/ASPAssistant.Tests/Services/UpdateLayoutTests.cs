@@ -6,12 +6,12 @@ namespace ASPAssistant.Tests.Services;
 
 public class UpdateLayoutTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("Hongxue-Layout-").FullName;
+    private readonly string _root = Directory.CreateTempSubdirectory("Miumiu-Layout-").FullName;
 
     [Theory]
     [InlineData("ASPAssistant.App.exe")]
-    [InlineData("HongxueCompanion.exe")]
-    [InlineData("app/HongxueCompanion.exe")]
+    [InlineData("MiumiuCompanion.exe")]
+    [InlineData("app/MiumiuCompanion.exe")]
     public void DeclaredLayout_ResolvesOnlyExistingMainExecutable(string executable)
     {
         var path = Path.Combine(_root, executable);
@@ -60,9 +60,9 @@ public class UpdateLayoutTests : IDisposable
     {
         File.WriteAllText(Path.Combine(_root, "ASPAssistant.App.exe"), "fixture");
         File.WriteAllText(Path.Combine(_root, "update-layout.json"),
-            "{\"formatVersion\":1,\"executable\":\"app/HongxueCompanion.exe\"}");
+            "{\"formatVersion\":1,\"executable\":\"app/MiumiuCompanion.exe\"}");
         var resolve = () => UpdateService.ResolvePackageExecutable(_root);
-        resolve.Should().Throw<InvalidDataException>().WithMessage("*app/HongxueCompanion.exe*");
+        resolve.Should().Throw<InvalidDataException>().WithMessage("*app/MiumiuCompanion.exe*");
     }
 
     public void Dispose() => Directory.Delete(_root, true);

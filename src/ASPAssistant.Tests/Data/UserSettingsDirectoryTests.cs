@@ -8,9 +8,9 @@ namespace ASPAssistant.Tests.Data;
 
 public class UserSettingsDirectoryTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("Hongxue-ProfileTests-").FullName;
+    private readonly string _root = Directory.CreateTempSubdirectory("Miumiu-ProfileTests-").FullName;
     private string Legacy => Path.Combine(_root, "ASPAssistant");
-    private string Current => Path.Combine(_root, "HongxueCompanion");
+    private string Current => Path.Combine(_root, "MiumiuCompanion");
 
     [Fact]
     public void NewInstall_UsesDedicatedDirectoryWithoutCreatingLegacyProfile()
@@ -241,7 +241,7 @@ public class UserSettingsDirectoryTests : IDisposable
             Action merge = () => UserSettingsDirectory.Prepare(_root, null);
             merge.Should().Throw<IOException>();
             Snapshot(Current).Should().BeEquivalentTo(original);
-            Directory.GetDirectories(_root, "HongxueCompanion-migration-*").Should().BeEmpty();
+            Directory.GetDirectories(_root, "MiumiuCompanion-migration-*").Should().BeEmpty();
         }
         UserSettingsDirectory.Prepare(_root, null);
         File.ReadAllText(Path.Combine(Current, "appearance.json")).Should().Be("new appearance");
@@ -306,7 +306,7 @@ public class UserSettingsDirectoryTests : IDisposable
             Action migrate = () => UserSettingsDirectory.Prepare(_root, null);
             migrate.Should().Throw<IOException>();
             Directory.Exists(Current).Should().BeFalse();
-            Directory.GetDirectories(_root, "HongxueCompanion-migration-*").Should().BeEmpty();
+            Directory.GetDirectories(_root, "MiumiuCompanion-migration-*").Should().BeEmpty();
         }
         Snapshot(Legacy).Should().BeEquivalentTo(before);
 
@@ -326,7 +326,7 @@ public class UserSettingsDirectoryTests : IDisposable
 
         migrate.Should().Throw<IOException>();
         File.ReadAllText(Current).Should().Be("destination file");
-        Directory.GetDirectories(_root, "HongxueCompanion-migration-*").Should().BeEmpty();
+        Directory.GetDirectories(_root, "MiumiuCompanion-migration-*").Should().BeEmpty();
     }
 
     [Fact]
@@ -355,7 +355,7 @@ public class UserSettingsDirectoryTests : IDisposable
 
         paths.Should().OnlyContain(path => path == Current);
         Snapshot(Current).Should().BeEquivalentTo(expected);
-        Directory.GetDirectories(_root, "HongxueCompanion-migration-*").Should().BeEmpty();
+        Directory.GetDirectories(_root, "MiumiuCompanion-migration-*").Should().BeEmpty();
     }
 
     private static Dictionary<string, string> Snapshot(string directory) => Directory.GetFiles(directory, "*", SearchOption.AllDirectories)
@@ -364,7 +364,7 @@ public class UserSettingsDirectoryTests : IDisposable
     public void Dispose()
     {
         Path.GetDirectoryName(Path.GetFullPath(_root)).Should().Be(Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar));
-        Path.GetFileName(_root).Should().StartWith("Hongxue-ProfileTests-");
+        Path.GetFileName(_root).Should().StartWith("Miumiu-ProfileTests-");
         Directory.Delete(_root, recursive: true);
     }
 }

@@ -2,16 +2,21 @@
 
 记录主要功能变化及开发者需要关注的兼容性影响。已发布版本以 [GitHub Releases](https://github.com/bingyunhe/hongxue-stronghold-companion/releases) 为准。
 
-## 未发布 · 缪尔赛思主题
+## v1.9.5 · 2026-11-19
 
 ### 修改
 
+- 内部标识由 `Hongxue` 统一改为 `Miumiu`：程序集名改为 `MiumiuCompanion` / `MiumiuCompanion.Core`，启动器项目目录改为 `src/MiumiuCompanion.Launcher`，主程序改为 `MiumiuCompanion.exe`。
+- 配置目录改为 `%APPDATA%\MiumiuCompanion`，配置迁移互斥锁改为 `Local\MiumiuCompanion.SettingsMigration`；启动器、托盘图标读取、更新器白名单与 `update-layout.json` 同步使用新名。
 - 界面统一为《明日方舟》缪尔赛思配色：浅米白底、苔绿主色、金色点缀、水青强调，保留日间与夜间两版；可露希尔、终端、乌萨斯的六套配色删除。
 - 设置页移除“侧栏外观跟随模式主题”和配色选择，只保留日间 / 夜间；“模式主题”保留，仅用于商店识别，不再影响外观。
 - 应用图标换成 `data/icons/v6.ico`；窗口标题栏与侧栏品牌图同步换成该图标的 256 像素版本（`data/icons/v6.png`）。
 
 ### 兼容性
 
+- 旧配置目录 `%APPDATA%\HongxueCompanion` 不会自动迁移到 `%APPDATA%\MiumiuCompanion`：升级前请手动复制，或在旧版“设置 → 关于 → 数据”导出配置后在新版导入。
+- v1.9.4 及更早版本的更新器白名单只认旧 exe 名，无法自动升级到本版本，需要手动下载完整安装包；从本版本起恢复自动更新。
+- XAML 资源引用（`pack://application:,,,/MiumiuCompanion;component/...`）与 `assembly=MiumiuCompanion.Core` 已随程序集名同步；`tools/gen_themes.py` 已更新模板并重新生成两套主题，未手改 xaml。
 - `appearance.json` 的 `theme`、`followModeTheme`、`night` 三个字段不再使用，读取时忽略并改存 `nightMode`；旧用户的日间 / 夜间选择回落到日间，界面比例设置不受影响。
 - `ThemeManager.Apply(GameShopTheme, bool)` 改为 `ThemeManager.Apply(bool night)`；主题字典只剩 `Muelsyse.Light.xaml` 与 `Muelsyse.Dark.xaml`，仍由 `tools/gen_themes.py` 生成。
 

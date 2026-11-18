@@ -17,14 +17,14 @@ public class UpdateDownloadTests
     [InlineData(true)]
     public void InstallationDirectory_UsesManifestRootOnlyForDeclaredMainDirectory(bool organized)
     {
-        var root = Directory.CreateTempSubdirectory("Hongxue-Layout-").FullName;
+        var root = Directory.CreateTempSubdirectory("Miumiu-Layout-").FullName;
         try
         {
             var app = Directory.CreateDirectory(Path.Combine(root, "app")).FullName;
-            File.WriteAllText(Path.Combine(app, "HongxueCompanion.exe"), "test main");
+            File.WriteAllText(Path.Combine(app, "MiumiuCompanion.exe"), "test main");
             if (organized)
                 File.WriteAllText(Path.Combine(root, "update-layout.json"),
-                    """{"formatVersion":1,"executable":"app/HongxueCompanion.exe"}""");
+                    """{"formatVersion":1,"executable":"app/MiumiuCompanion.exe"}""");
             UpdateService.ResolveInstallationDirectory(app + Path.DirectorySeparatorChar)
                 .Should().Be(organized ? root : app);
             var other = Directory.CreateDirectory(Path.Combine(root, "other")).FullName;
@@ -36,12 +36,12 @@ public class UpdateDownloadTests
     [Theory]
     [InlineData("", false, "ASPAssistant.App.exe")]
     [InlineData("win-x64", false, "ASPAssistant.App.exe")]
-    [InlineData("hongxue-stronghold-companion-v99.0.0-win-x64", false, "ASPAssistant.App.exe")]
+    [InlineData("miumiu-stronghold-v99.0.0-win-x64", false, "ASPAssistant.App.exe")]
     [InlineData("", true, "ASPAssistant.App.exe")]
-    [InlineData("hongxue-stronghold-companion-v99.0.0-win-x64", true, "ASPAssistant.App.exe")]
-    [InlineData("", false, "app/HongxueCompanion.exe")]
-    [InlineData("hongxue-stronghold-companion-v99.0.0-win-x64", false, "app/HongxueCompanion.exe")]
-    [InlineData("", false, "HongxueCompanion.exe")]
+    [InlineData("miumiu-stronghold-v99.0.0-win-x64", true, "ASPAssistant.App.exe")]
+    [InlineData("", false, "app/MiumiuCompanion.exe")]
+    [InlineData("miumiu-stronghold-v99.0.0-win-x64", false, "app/MiumiuCompanion.exe")]
+    [InlineData("", false, "MiumiuCompanion.exe")]
     public async Task LocalFeed_ChecksDownloadsVerifiesAndPreparesWithoutLaunching(string folder, bool wrongHash, string executable)
     {
         using var zipStream = new MemoryStream();
@@ -60,7 +60,7 @@ public class UpdateDownloadTests
             }
         }
         var zipBytes = zipStream.ToArray();
-        const string asset = "hongxue-stronghold-companion-v99.0.0-win-x64.zip";
+        const string asset = "miumiu-stronghold-v99.0.0-win-x64.zip";
         var hash = wrongHash ? new string('0', 64) : Convert.ToHexString(SHA256.HashData(zipBytes)).ToLowerInvariant();
         using var server = new TcpListener(IPAddress.Loopback, 0);
         server.Start();

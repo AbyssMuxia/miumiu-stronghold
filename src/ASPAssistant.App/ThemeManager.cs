@@ -18,7 +18,7 @@ public static class ThemeManager
 
     private static readonly ResourceDictionary Palette = new()
     {
-        Source = new Uri($"/HongxueCompanion;component/Resources/Themes/{PaletteName}.Dark.xaml", UriKind.Relative)
+        Source = new Uri($"/MiumiuCompanion;component/Resources/Themes/{PaletteName}.Dark.xaml", UriKind.Relative)
     };
     private static readonly Dictionary<string, SolidColorBrush> ColorSources = new();
 
@@ -45,7 +45,7 @@ public static class ThemeManager
     {
         var colors = new ResourceDictionary
         {
-            Source = new Uri($"/HongxueCompanion;component/Resources/Themes/{PaletteName}.{(night ? "Dark" : "Light")}.xaml",
+            Source = new Uri($"/MiumiuCompanion;component/Resources/Themes/{PaletteName}.{(night ? "Dark" : "Light")}.xaml",
                 UriKind.Relative)
         };
         foreach (string key in colors.Keys)

@@ -2,7 +2,7 @@
 param()
 $ErrorActionPreference='Stop'
 Set-StrictMode -Version Latest
-$root=Join-Path ([IO.Path]::GetTempPath()) ('hongxue-legacy-test-'+[guid]::NewGuid().ToString('N'))
+$root=Join-Path ([IO.Path]::GetTempPath()) ('miumiu-legacy-test-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root | Out-Null
 $processes=[Collections.Generic.List[Diagnostics.Process]]::new()
 $jobs=[Collections.Generic.List[string]]::new()
@@ -19,7 +19,7 @@ class Probe {
         var root=AppDomain.CurrentDomain.BaseDirectory;
         var lines=new string[args.Length+3];
         lines[0]=Environment.CurrentDirectory;
-        lines[1]=Environment.GetEnvironmentVariable("HONGXUE_LAUNCHER_TEST");
+        lines[1]=Environment.GetEnvironmentVariable("MIUMIU_LAUNCHER_TEST");
         lines[2]=Process.GetCurrentProcess().Id.ToString();
         Array.Copy(args,0,lines,3,args.Length);
         File.WriteAllLines(Path.Combine(root,"result.tmp"),lines,Encoding.UTF8);
@@ -45,8 +45,8 @@ class Probe {
         $app=Join-Path $directory 'app'
         New-Item -ItemType Directory -Path $app | Out-Null
         Copy-Item -LiteralPath (Join-Path $root 'ASPAssistant.App.exe') -Destination $directory
-        if($mode -eq 'invalid') {[IO.File]::WriteAllText((Join-Path $app 'HongxueCompanion.exe'),'not an executable')}
-        elseif($mode -notin @('missing','bad-marker')) {Copy-Item -LiteralPath (Join-Path $root 'probe.exe') -Destination (Join-Path $app 'HongxueCompanion.exe')}
+        if($mode -eq 'invalid') {[IO.File]::WriteAllText((Join-Path $app 'MiumiuCompanion.exe'),'not an executable')}
+        elseif($mode -notin @('missing','bad-marker')) {Copy-Item -LiteralPath (Join-Path $root 'probe.exe') -Destination (Join-Path $app 'MiumiuCompanion.exe')}
         [IO.File]::WriteAllText((Join-Path $app 'mode.txt'),$mode)
         $job=Join-Path ([IO.Path]::GetTempPath()) ('ASPAssistant-Update-'+[guid]::NewGuid().ToString('N'))
         New-Item -ItemType Directory -Path $job | Out-Null
@@ -57,7 +57,7 @@ class Probe {
         $start.UseShellExecute=$false
         $start.WorkingDirectory=$root
         $start.Environment['ASPA_UPDATE_STARTUP_RESULT']=$marker
-        $start.Environment['HONGXUE_LAUNCHER_TEST']='inherited 继承'
+        $start.Environment['MIUMIU_LAUNCHER_TEST']='inherited 继承'
         foreach($argument in $arguments){$start.ArgumentList.Add($argument)}
         $clock=[Diagnostics.Stopwatch]::StartNew()
         $process=[Diagnostics.Process]::Start($start)
@@ -99,6 +99,6 @@ finally {
     }
     $resolved=(Resolve-Path -LiteralPath $root).Path
     if([IO.Path]::GetDirectoryName($resolved) -ne [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) -or
-        [IO.Path]::GetFileName($resolved) -notlike 'hongxue-legacy-test-*'){throw 'Refusing cleanup outside legacy fixture directory'}
+        [IO.Path]::GetFileName($resolved) -notlike 'miumiu-legacy-test-*'){throw 'Refusing cleanup outside legacy fixture directory'}
     Remove-Item -LiteralPath $resolved -Recurse -Force
 }

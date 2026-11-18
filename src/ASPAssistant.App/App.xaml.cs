@@ -20,7 +20,7 @@ public partial class App : Application
     static App()
     {
         var ui = new System.Windows.Media.FontFamily(
-            "pack://application:,,,/HongxueCompanion;component/Resources/Fonts/#Noto Sans SC, Microsoft YaHei UI, Segoe UI");
+            "pack://application:,,,/MiumiuCompanion;component/Resources/Fonts/#Noto Sans SC, Microsoft YaHei UI, Segoe UI");
         foreach (var type in new[] { typeof(Window), typeof(System.Windows.Controls.ToolTip), typeof(System.Windows.Controls.ContextMenu) })
         {
             try

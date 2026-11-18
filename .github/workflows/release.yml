@@ -14,7 +14,7 @@ jobs:
   build:
     runs-on: windows-latest
     env:
-      PACKAGE_NAME: hongxue-stronghold-companion-${{ github.ref_name }}-win-x64
+      PACKAGE_NAME: miumiu-stronghold-${{ github.ref_name }}-win-x64
     steps:
       - uses: actions/checkout@v4
       - name: Setup .NET
@@ -99,7 +99,7 @@ jobs:
 
           $tag = $env:PACKAGE_TAG
           $expected = $tag.TrimStart('v')
-          $zip = "publish/hongxue-stronghold-companion-$tag-win-x64.zip"
+          $zip = "publish/miumiu-stronghold-$tag-win-x64.zip"
           $zipInfo = Get-Item -LiteralPath $zip
           $hash = (Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash.ToLowerInvariant()
           $checksum = Get-Content -LiteralPath 'publish/SHA256SUMS.txt' -Raw
@@ -121,10 +121,10 @@ jobs:
             $packageRoot = $topLevel[0].FullName
             $appRoot = Join-Path $packageRoot 'app'
             $rootNames = @(Get-ChildItem -LiteralPath $packageRoot -Force | ForEach-Object Name | Sort-Object)
-            $allowed = @('HongxueCompanion.exe', 'ASPAssistant.App.exe', 'app', 'licenses', 'update-layout.json', '使用说明.txt') | Sort-Object
+            $allowed = @('MiumiuCompanion.exe', 'ASPAssistant.App.exe', 'app', 'licenses', 'update-layout.json', '使用说明.txt') | Sort-Object
             if (Compare-Object $rootNames $allowed) { throw '安装根目录包含非预期文件或缺少入口' }
             $layout = Get-Content -LiteralPath (Join-Path $packageRoot 'update-layout.json') -Raw | ConvertFrom-Json
-            if ($layout.formatVersion -ne 1 -or $layout.executable -cne 'app/HongxueCompanion.exe') {
+            if ($layout.formatVersion -ne 1 -or $layout.executable -cne 'app/MiumiuCompanion.exe') {
               throw '自动更新入口声明不正确'
             }
 
@@ -137,7 +137,7 @@ jobs:
               throw '包内不应包含仅在本机维护的 MODIFICATIONS.md'
             }
 
-            foreach ($file in @('HongxueCompanion.exe', 'ASPAssistant.App.exe', 'app/HongxueCompanion.exe', 'app/HongxueCompanion.dll', 'app/HongxueCompanion.Core.dll')) {
+            foreach ($file in @('MiumiuCompanion.exe', 'ASPAssistant.App.exe', 'app/MiumiuCompanion.exe', 'app/MiumiuCompanion.dll', 'app/MiumiuCompanion.Core.dll')) {
               $exe = Join-Path $packageRoot $file
               if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "包内缺少 $file" }
               $vi = (Get-Item -LiteralPath $exe).VersionInfo
@@ -146,7 +146,7 @@ jobs:
                 throw "$file 的版本信息与 tag $expected 不一致"
               }
             }
-            $vi = (Get-Item -LiteralPath (Join-Path $appRoot 'HongxueCompanion.exe')).VersionInfo
+            $vi = (Get-Item -LiteralPath (Join-Path $appRoot 'MiumiuCompanion.exe')).VersionInfo
 
             $bosses = Get-Content -LiteralPath (Join-Path $appRoot 'data/bosses.json') -Raw | ConvertFrom-Json
             $types = Get-Content -LiteralPath (Join-Path $appRoot 'data/enemy_types.json') -Raw | ConvertFrom-Json
@@ -210,7 +210,7 @@ jobs:
           name: 缪缪·卫戍助手 ${{ github.ref_name }}
           body_path: RELEASE_NOTES.md
           files: |
-            publish/hongxue-stronghold-companion-${{ github.ref_name }}-win-x64.zip
+            publish/miumiu-stronghold-${{ github.ref_name }}-win-x64.zip
             publish/SHA256SUMS.txt
             publish/PACKAGE-MANIFEST.txt
           fail_on_unmatched_files: true

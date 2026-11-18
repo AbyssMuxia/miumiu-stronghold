@@ -7,7 +7,7 @@ namespace ASPAssistant.Tests.Data;
 
 public class LineupDeletionTests : IDisposable
 {
-    private readonly string _root = Directory.CreateTempSubdirectory("Hongxue-DeletionTests-").FullName;
+    private readonly string _root = Directory.CreateTempSubdirectory("Miumiu-DeletionTests-").FullName;
 
     [Theory]
     [InlineData("../outside")]
@@ -70,7 +70,7 @@ public class LineupDeletionTests : IDisposable
     public void Dispose()
     {
         Path.GetDirectoryName(Path.GetFullPath(_root)).Should().Be(Path.GetTempPath().TrimEnd(Path.DirectorySeparatorChar));
-        Path.GetFileName(_root).Should().StartWith("Hongxue-DeletionTests-");
+        Path.GetFileName(_root).Should().StartWith("Miumiu-DeletionTests-");
         Directory.Delete(_root, true);
     }
 }

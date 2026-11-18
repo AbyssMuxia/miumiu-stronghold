@@ -53,6 +53,8 @@ PublishProfiles/
 
 # MSBuild
 *.pidb
+# WPF 标记编译临时工程（<Project>_<hash>_wpftmp.csproj），构建中断时会残留在 src 下
+*wpftmp*
 
 # macOS
 .DS_Store

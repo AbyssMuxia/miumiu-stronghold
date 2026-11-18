@@ -678,7 +678,7 @@ public class ThemeAndHighlightTests(WpfTestHost ui) : IClassFixture<WpfTestHost>
             Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
             view.UpdateLayout(); dialog.UpdateLayout();
             var expected = new ResourceDictionary { Source = new Uri(
-                $"/HongxueCompanion;component/Resources/Themes/Muelsyse.{(night ? "Dark" : "Light")}.xaml", UriKind.Relative) };
+                $"/MiumiuCompanion;component/Resources/Themes/Muelsyse.{(night ? "Dark" : "Light")}.xaml", UriKind.Relative) };
             Color ColorOf(string key) => ((SolidColorBrush)expected[key]).Color;
             ((SolidColorBrush)view.Background).Color.Should().Be(ColorOf("PanelBackgroundBrush"));
             backgrounds.Add(((SolidColorBrush)view.Background).Color);

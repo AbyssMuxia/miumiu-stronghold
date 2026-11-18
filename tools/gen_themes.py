@@ -23,7 +23,7 @@ T = {
    trans='E3A250', transText='F0B873', ban='E77A70', banText='F3988F', gold='DCC074',
    decor='C9A24A', decorW=2, radius=8, rowRadius=6, num='Barlow Semi Condensed', scroll='46524A'),
 }
-P = 'pack://application:,,,/HongxueCompanion;component/Resources/Fonts/'
+P = 'pack://application:,,,/MiumiuCompanion;component/Resources/Fonts/'
 FONT = {'Barlow Semi Condensed': P + '#Barlow Semi Condensed',
         'Oswald': P + '#Oswald, ' + P + '#Oswald SemiBold',
         'Silkscreen': P + '#Silkscreen'}

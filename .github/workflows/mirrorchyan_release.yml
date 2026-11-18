@@ -20,7 +20,7 @@ jobs:
         include:
           - os: win
             arch: x64
-            filename: 'hongxue-stronghold-companion-v*-win-x64.zip'
+            filename: 'miumiu-stronghold-v*-win-x64.zip'
 
     steps:
       - uses: MirrorChyan/uploading-action@v1

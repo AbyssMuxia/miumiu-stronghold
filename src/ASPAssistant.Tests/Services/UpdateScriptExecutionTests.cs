@@ -79,11 +79,11 @@ public class UpdateScriptExecutionTests(ITestOutputHelper output) : IAsyncLifeti
     }
 
     [Theory]
-    [InlineData("HongxueCompanion.exe", "ready")]
-    [InlineData("app/HongxueCompanion.exe", "ready")]
-    [InlineData("app/HongxueCompanion.exe", "failed")]
-    [InlineData("app/HongxueCompanion.exe", "exit")]
-    [InlineData("app/HongxueCompanion.exe", "no-result")]
+    [InlineData("MiumiuCompanion.exe", "ready")]
+    [InlineData("app/MiumiuCompanion.exe", "ready")]
+    [InlineData("app/MiumiuCompanion.exe", "failed")]
+    [InlineData("app/MiumiuCompanion.exe", "exit")]
+    [InlineData("app/MiumiuCompanion.exe", "no-result")]
     public async Task Transition_UsesDeclaredMainExecutableAndRollsBackOldName(string executable, string mode)
     {
         var (app, source) = await PrepareFilesAsync(_root, "中文 空格 & [目录] O'Neil $迁移");
@@ -102,11 +102,11 @@ public class UpdateScriptExecutionTests(ITestOutputHelper output) : IAsyncLifeti
         await File.WriteAllTextAsync(Path.Combine(profile, "tracking.json"), "[]");
         await File.WriteAllTextAsync(Path.Combine(profile, "lineups", "order", "lineups.json"), "[\"saved\"]");
         var originalSettings = Environment.GetEnvironmentVariable("ASPASSISTANT_SETTINGS_DIR");
-        var originalProbe = Environment.GetEnvironmentVariable("HONGXUE_TEST_READ_SETTINGS");
+        var originalProbe = Environment.GetEnvironmentVariable("MIUMIU_TEST_READ_SETTINGS");
         try
         {
             Environment.SetEnvironmentVariable("ASPASSISTANT_SETTINGS_DIR", profile);
-            Environment.SetEnvironmentVariable("HONGXUE_TEST_READ_SETTINGS", "1");
+            Environment.SetEnvironmentVariable("MIUMIU_TEST_READ_SETTINGS", "1");
             var result = await RunUpdateAsync(_root, app, source, shortWait: mode == "no-result");
             result.ExitCode.Should().Be(mode == "ready" ? 0 : 1, result.Output);
             if (mode is "ready" or "no-result")
@@ -131,7 +131,7 @@ public class UpdateScriptExecutionTests(ITestOutputHelper output) : IAsyncLifeti
         finally
         {
             Environment.SetEnvironmentVariable("ASPASSISTANT_SETTINGS_DIR", originalSettings);
-            Environment.SetEnvironmentVariable("HONGXUE_TEST_READ_SETTINGS", originalProbe);
+            Environment.SetEnvironmentVariable("MIUMIU_TEST_READ_SETTINGS", originalProbe);
         }
     }
 
@@ -176,11 +176,11 @@ public class UpdateScriptExecutionTests(ITestOutputHelper output) : IAsyncLifeti
         foreach (var directory in new[] { app, source })
         {
             var runtime = Directory.CreateDirectory(Path.Combine(directory, "app")).FullName;
-            File.Move(Path.Combine(directory, "ASPAssistant.App.exe"), Path.Combine(runtime, "HongxueCompanion.exe"));
+            File.Move(Path.Combine(directory, "ASPAssistant.App.exe"), Path.Combine(runtime, "MiumiuCompanion.exe"));
             File.Move(Path.Combine(directory, "version.txt"), Path.Combine(runtime, "version.txt"));
             await File.WriteAllTextAsync(Path.Combine(directory, "update-layout.json"),
-                """{"formatVersion":1,"executable":"app/HongxueCompanion.exe"}""");
-            await File.WriteAllTextAsync(Path.Combine(directory, "HongxueCompanion.exe"), "root launcher must not be executed by updater");
+                """{"formatVersion":1,"executable":"app/MiumiuCompanion.exe"}""");
+            await File.WriteAllTextAsync(Path.Combine(directory, "MiumiuCompanion.exe"), "root launcher must not be executed by updater");
         }
         await File.WriteAllTextAsync(Path.Combine(source, "app", "startup-mode.txt"), mode);
         UpdateService.ResolveInstallationDirectory(Path.Combine(app, "app")).Should().Be(app);
@@ -322,7 +322,7 @@ public class UpdateScriptExecutionTests(ITestOutputHelper output) : IAsyncLifeti
                     }
                     File.WriteAllText(Path.Combine(root, "started.log"),
                         File.ReadAllText(Path.Combine(root, "version.txt")) + "|" + Environment.CurrentDirectory);
-                    if (Environment.GetEnvironmentVariable("HONGXUE_TEST_READ_SETTINGS") == "1") {
+                    if (Environment.GetEnvironmentVariable("MIUMIU_TEST_READ_SETTINGS") == "1") {
                         var profile = Environment.GetEnvironmentVariable("ASPASSISTANT_SETTINGS_DIR");
                         File.WriteAllText(Path.Combine(root, "started-settings.log"), profile + "|" +
                             File.ReadAllText(Path.Combine(profile, "tracking.json")) + "|" +
@@ -379,11 +379,11 @@ public class UpdateScriptExecutionTests(ITestOutputHelper output) : IAsyncLifeti
             .ToDictionary(path => Path.GetRelativePath(profile, path), File.ReadAllText);
         var (app, source) = await PrepareFilesAsync(_root, "profile-update");
         var originalSettings = Environment.GetEnvironmentVariable("ASPASSISTANT_SETTINGS_DIR");
-        var originalProbe = Environment.GetEnvironmentVariable("HONGXUE_TEST_READ_SETTINGS");
+        var originalProbe = Environment.GetEnvironmentVariable("MIUMIU_TEST_READ_SETTINGS");
         try
         {
             Environment.SetEnvironmentVariable("ASPASSISTANT_SETTINGS_DIR", profile);
-            Environment.SetEnvironmentVariable("HONGXUE_TEST_READ_SETTINGS", "1");
+            Environment.SetEnvironmentVariable("MIUMIU_TEST_READ_SETTINGS", "1");
             var result = await RunUpdateAsync(_root, app, source);
             result.ExitCode.Should().Be(0, result.Output);
             (await File.ReadAllTextAsync(Path.Combine(app, "started-settings.log")))
@@ -395,7 +395,7 @@ public class UpdateScriptExecutionTests(ITestOutputHelper output) : IAsyncLifeti
         finally
         {
             Environment.SetEnvironmentVariable("ASPASSISTANT_SETTINGS_DIR", originalSettings);
-            Environment.SetEnvironmentVariable("HONGXUE_TEST_READ_SETTINGS", originalProbe);
+            Environment.SetEnvironmentVariable("MIUMIU_TEST_READ_SETTINGS", originalProbe);
         }
     }
 

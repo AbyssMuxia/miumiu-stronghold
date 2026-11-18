@@ -23,7 +23,7 @@ public sealed class WpfTestHost : IAsyncLifetime
                 foreach (var resource in new[] { "Themes/Muelsyse.Dark.xaml", "Styles.xaml", "Logo.xaml" })
                     application.Resources.MergedDictionaries.Add(new ResourceDictionary
                     {
-                        Source = new Uri($"/HongxueCompanion;component/Resources/{resource}", UriKind.Relative)
+                        Source = new Uri($"/MiumiuCompanion;component/Resources/{resource}", UriKind.Relative)
                     });
                 _ready.SetResult(application.Dispatcher);
                 application.Run();

@@ -41,7 +41,7 @@ public partial class UpdateService
     private static readonly HttpClient _http = new()
     {
         Timeout = TimeSpan.FromSeconds(30),
-        DefaultRequestHeaders = { { "User-Agent", "HongxueStrongholdCompanion-Updater/1.0" } }
+        DefaultRequestHeaders = { { "User-Agent", "MiumiuStrongholdCompanion-Updater/1.0" } }
     };
 
     public Version CurrentVersion =>
@@ -194,7 +194,7 @@ public partial class UpdateService
             Environment.ProcessId,
             sourceDir,
             appDir,
-            Path.Combine(mainDirectory, "HongxueCompanion.exe"),
+            Path.Combine(mainDirectory, "MiumiuCompanion.exe"),
             Path.Combine(parentDir, $"ASPAssistant-Staging-{stamp}"),
             Path.Combine(parentDir, $"ASPAssistant-backup-{stamp}"),
             Path.Combine(tempDir, "update.log"),
@@ -218,7 +218,7 @@ public partial class UpdateService
         {
             var layout = JsonSerializer.Deserialize<PackageLayout>(File.ReadAllText(manifest));
             if (layout is null || layout.FormatVersion != 1 || layout.Executable is not
-                ("ASPAssistant.App.exe" or "HongxueCompanion.exe" or "app/HongxueCompanion.exe"))
+                ("ASPAssistant.App.exe" or "MiumiuCompanion.exe" or "app/MiumiuCompanion.exe"))
                 throw new InvalidDataException("更新包布局不受支持，请手动下载最新版本");
             executable = layout.Executable;
         }
@@ -238,7 +238,7 @@ public partial class UpdateService
         if (parent is not null && File.Exists(Path.Combine(parent, "update-layout.json")))
         {
             var executable = ResolvePackageExecutable(parent);
-            if (string.Equals(Path.GetFullPath(Path.Combine(parent, executable)), Path.Combine(directory, "HongxueCompanion.exe"), StringComparison.OrdinalIgnoreCase))
+            if (string.Equals(Path.GetFullPath(Path.Combine(parent, executable)), Path.Combine(directory, "MiumiuCompanion.exe"), StringComparison.OrdinalIgnoreCase))
                 return parent;
         }
         return directory;

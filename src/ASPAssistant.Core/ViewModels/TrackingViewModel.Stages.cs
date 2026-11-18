@@ -1,4 +1,4 @@
-// Added for Hongxue Stronghold Companion on 2026-11-17; see NOTICE.
+// Added for Miumiu Stronghold Companion on 2026-11-17; see NOTICE.
 using ASPAssistant.Core.Models;
 
 namespace ASPAssistant.Core.ViewModels;

@@ -8,12 +8,12 @@ using System.Runtime.InteropServices;
 using System.Text;
 
 [assembly: AssemblyTitle("缪缪·卫戍助手")]
-[assembly: AssemblyProduct("Hongxue Stronghold Companion")]
+[assembly: AssemblyProduct("Miumiu Stronghold Companion")]
 [assembly: AssemblyVersion("0.0.0.0")]
 [assembly: AssemblyFileVersion("0.0.0.0")]
 [assembly: AssemblyInformationalVersion("LOCAL")]
 
-namespace HongxueCompanion.Launcher
+namespace MiumiuCompanion.Launcher
 {
     internal static class Program
     {
@@ -24,10 +24,10 @@ namespace HongxueCompanion.Launcher
         private static int Main(string[] args)
         {
             var directory = Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "app");
-            var executable = Path.Combine(directory, "HongxueCompanion.exe");
+            var executable = Path.Combine(directory, "MiumiuCompanion.exe");
             if (!File.Exists(executable))
             {
-                return Fail("未找到 app\\HongxueCompanion.exe。请完整解压安装包，不要单独移动启动文件。");
+                return Fail("未找到 app\\MiumiuCompanion.exe。请完整解压安装包，不要单独移动启动文件。");
             }
             var arguments = new StringBuilder();
             foreach (var argument in args)

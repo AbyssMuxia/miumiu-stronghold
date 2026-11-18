@@ -7,10 +7,10 @@ param(
 )
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path (Split-Path $PSScriptRoot)
-$source = [IO.File]::ReadAllText((Join-Path $repo 'src/HongxueCompanion.Launcher/Program.cs'))
+$source = [IO.File]::ReadAllText((Join-Path $repo 'src/MiumiuCompanion.Launcher/Program.cs'))
 $source = $source.Replace('"0.0.0.0"', '"'+$Version+'.0"').Replace('"LOCAL"', '"'+$Version+'+'+$Commit+'"')
 $compiler = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-$temporary = Join-Path ([IO.Path]::GetTempPath()) ('hongxue-launcher-'+[guid]::NewGuid().ToString('N')+'.cs')
+$temporary = Join-Path ([IO.Path]::GetTempPath()) ('miumiu-launcher-'+[guid]::NewGuid().ToString('N')+'.cs')
 try {
     [IO.File]::WriteAllText($temporary, $source, [Text.UTF8Encoding]::new($true))
     $defines = @(if ($LegacyUpdater) { '/define:LEGACY_UPDATER' })

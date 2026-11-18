@@ -2,7 +2,7 @@
 param()
 $ErrorActionPreference = 'Stop'
 Set-StrictMode -Version Latest
-$root = Join-Path ([IO.Path]::GetTempPath()) ('hongxue-launcher-test-'+[guid]::NewGuid().ToString('N'))
+$root = Join-Path ([IO.Path]::GetTempPath()) ('miumiu-launcher-test-'+[guid]::NewGuid().ToString('N'))
 New-Item -ItemType Directory -Path $root | Out-Null
 try {
     $package = Join-Path $root "中文 空格 & [目录] O'Neil `$入口"
@@ -17,21 +17,21 @@ class Probe {
     static int Main(string[] args) {
         var lines = new string[args.Length + 2];
         lines[0] = Environment.CurrentDirectory;
-        lines[1] = Environment.GetEnvironmentVariable("HONGXUE_LAUNCHER_TEST");
+        lines[1] = Environment.GetEnvironmentVariable("MIUMIU_LAUNCHER_TEST");
         Array.Copy(args, 0, lines, 2, args.Length);
         File.WriteAllLines(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "result.txt"), lines, Encoding.UTF8);
         return 0;
     }
 }
 '@ | Set-Content -LiteralPath $probe -Encoding utf8BOM
-    & (Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe') /nologo /target:winexe /platform:x64 "/out:$app/HongxueCompanion.exe" $probe
+    & (Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe') /nologo /target:winexe /platform:x64 "/out:$app/MiumiuCompanion.exe" $probe
     if ($LASTEXITCODE -ne 0) { throw '测试主程序编译失败' }
-    & (Join-Path $PSScriptRoot 'Build-PortableLauncher.ps1') -OutputPath (Join-Path $package 'HongxueCompanion.exe') -Version '1.9.4' -Commit local
+    & (Join-Path $PSScriptRoot 'Build-PortableLauncher.ps1') -OutputPath (Join-Path $package 'MiumiuCompanion.exe') -Version '1.9.4' -Commit local
     $arguments = @('', '普通参数', 'with space', 'C:\trailing slash\', 'a"b', 'a\"b', 'a\\"b', '& $ [x]')
-    $start = [Diagnostics.ProcessStartInfo]::new((Join-Path $package 'HongxueCompanion.exe'))
+    $start = [Diagnostics.ProcessStartInfo]::new((Join-Path $package 'MiumiuCompanion.exe'))
     $start.WorkingDirectory = $root
     $start.UseShellExecute = $false
-    $start.Environment['HONGXUE_LAUNCHER_TEST'] = 'inherited 继承'
+    $start.Environment['MIUMIU_LAUNCHER_TEST'] = 'inherited 继承'
     foreach ($argument in $arguments) { $start.ArgumentList.Add($argument) }
     $clock = [Diagnostics.Stopwatch]::StartNew()
     $process = [Diagnostics.Process]::Start($start)
@@ -56,6 +56,6 @@ class Probe {
 finally {
     $resolved = (Resolve-Path -LiteralPath $root).Path
     if ([IO.Path]::GetDirectoryName($resolved) -ne [IO.Path]::TrimEndingDirectorySeparator([IO.Path]::GetTempPath()) -or
-        [IO.Path]::GetFileName($resolved) -notlike 'hongxue-launcher-test-*') { throw '拒绝清理测试目录之外的路径' }
+        [IO.Path]::GetFileName($resolved) -notlike 'miumiu-launcher-test-*') { throw '拒绝清理测试目录之外的路径' }
     Remove-Item -LiteralPath $resolved -Recurse -Force
 }

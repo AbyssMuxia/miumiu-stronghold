@@ -5,7 +5,7 @@ namespace ASPAssistant.Core.Data;
 
 public static class UserSettingsDirectory
 {
-    public const string FolderName = "HongxueCompanion";
+    public const string FolderName = "MiumiuCompanion";
 
     private static readonly string[] SettingsFiles =
     [
@@ -33,7 +33,7 @@ public static class UserSettingsDirectory
             return portable;
         }
 
-        using var mutex = new Mutex(false, @"Local\HongxueCompanion.SettingsMigration");
+        using var mutex = new Mutex(false, @"Local\MiumiuCompanion.SettingsMigration");
         try { mutex.WaitOne(); }
         catch (AbandonedMutexException)
         {
@@ -45,9 +45,19 @@ public static class UserSettingsDirectory
         {
             var existing = Directory.Exists(settingsDir);
             if (existing && (new DirectoryInfo(settingsDir).Attributes & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("新配置目录是链接，请先将实际配置复制到 HongxueCompanion。");
+                throw new IOException("新配置目录是链接，请先将实际配置复制到 MiumiuCompanion。");
 
-            var legacy = new DirectoryInfo(Path.Combine(Path.GetFullPath(appDataDirectory), "ASPAssistant"));
+            // 1.9.5 起配置目录改名为 MiumiuCompanion：先迁移上一版 HongxueCompanion，
+            // 没有再回退到更早的 ASPAssistant，避免升级后配置"凭空消失"。
+            var legacy = new[] { "HongxueCompanion", "ASPAssistant" }
+                .Select(name => new DirectoryInfo(Path.Combine(Path.GetFullPath(appDataDirectory), name)))
+                .FirstOrDefault(directory => directory.Exists);
+            if (legacy is null)
+            {
+                Directory.CreateDirectory(settingsDir);
+                return settingsDir;
+            }
+
             FileSystemInfo[] entries;
             try { entries = legacy.GetFileSystemInfos(); }
             catch (DirectoryNotFoundException)
@@ -56,7 +66,7 @@ public static class UserSettingsDirectory
                 return settingsDir;
             }
             if ((legacy.Attributes & FileAttributes.ReparsePoint) != 0)
-                throw new IOException("旧配置目录是链接，请先将实际配置复制到 HongxueCompanion。");
+                throw new IOException("旧配置目录是链接，请先将实际配置复制到 MiumiuCompanion。");
 
             var lineupsDirectory = Path.Combine(settingsDir, "lineups");
             var knownIds = new HashSet<string>(StringComparer.OrdinalIgnoreCase);

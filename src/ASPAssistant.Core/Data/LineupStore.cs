@@ -6,7 +6,7 @@ namespace ASPAssistant.Core.Data;
 
 /// <summary>
 /// 阵容文件持久化：每个阵容一个 &lt;id&gt;.json 文件，存于
-/// %AppData%\HongxueCompanion\lineups\，避免单文件并发风险。
+/// %AppData%\MiumiuCompanion\lineups\，避免单文件并发风险。
 /// </summary>
 public class LineupStore
 {
