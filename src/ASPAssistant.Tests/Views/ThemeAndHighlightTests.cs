@@ -1,0 +1,786 @@
+// Modified for ASP Assistant Arknights on 2026-11-10; see NOTICE.
+using System.IO;
+using System.Net;
+using System.Net.Sockets;
+using System.Net.Http;
+using System.Runtime.ExceptionServices;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Threading;
+using ASPAssistant.App;
+using ASPAssistant.App.Controls;
+using ASPAssistant.App.Views;
+using ASPAssistant.App.Windows;
+using ASPAssistant.Core.Data;
+using ASPAssistant.Core.Interop;
+using ASPAssistant.Core.Models;
+using ASPAssistant.Core.Services;
+using ASPAssistant.Core.ViewModels;
+using FluentAssertions;
+
+namespace ASPAssistant.Tests.Views;
+
+[Collection("Update environment")]
+public class ThemeAndHighlightTests(WpfTestHost ui) : IClassFixture<WpfTestHost>
+{
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task Configuration_ShowsDirectoryAndUnifiedActions(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => ConfigurationViewTests.Verify(theme, night), $"Configuration-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task UpdateHistory_FoldsVersionsAcrossThemes(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => UpdateHistoryViewTests.Verify(theme, night), $"UpdateHistory-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task Feedback_ReviewsDiagnosticsAcrossThemes(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => FeedbackViewTests.Verify(theme, night), $"Feedback-{theme}-{night}");
+
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task PageScalesAndDialogs_AcrossThemes(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => PageScaleDialogViewTests.Verify(theme, night), $"PageScalesAndDialogs-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task SidebarUiScale_AcrossThemes(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => SidebarUiScaleViewTests.Verify(theme, night), $"SidebarUiScale-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task ProjectLinkAndOriginalGuideSharing(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => ProjectSharingViewTests.Verify(theme, night), $"ProjectLinkAndOriginalGuideSharing-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task UpgradeReminders_EditorAndStatusCard(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => UpgradeReminderViewTests.Verify(theme, night), $"UpgradeReminders-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task StrategySupportSearch_AcrossThemes(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => StrategySupportSearchViewTests.Verify(theme, night), $"StrategySupportSearch-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task AutomaticPurchases_ExperimentalSettingAcrossThemes(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => ExperimentalPurchaseViewTests.Verify(theme, night), $"AutomaticPurchases-{theme}-{night}");
+
+    [Fact]
+    public Task EmulatorFix_PickerScopeAndExcludedPools() => ui.RunAsync(EmulatorFixViewTests.VerifyPicker, nameof(EmulatorFix_PickerScopeAndExcludedPools));
+
+    [Fact]
+    public Task EmulatorFix_OwnedDialogTopmostAndMoveSnap() => ui.RunAsync(EmulatorFixViewTests.VerifyPanel, nameof(EmulatorFix_OwnedDialogTopmostAndMoveSnap));
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task ForceTopmost_LinkedControlsAndLayers(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => ForceTopmostViewTests.Verify(theme, night), $"ForceTopmost-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task CloseBehavior_UnifiedDialogSettingsAndTray(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => CloseBehaviorViewTests.Verify(theme, night), $"CloseBehavior-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task DialogPosition_CentersFinalSizeAndPreservesDragging(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => DialogPositionViewTests.Verify(theme, night), $"DialogPosition-{theme}-{night}");
+
+    [Fact]
+    public Task EmulatorFix_ConnectionLayoutAcrossThemes() => ui.RunAsync(EmulatorFixViewTests.VerifyConnectionLayout, nameof(EmulatorFix_ConnectionLayoutAcrossThemes));
+
+    [Fact]
+    public Task RecognizedEquipment_ShowsAcquiredInShoppingListAndReloads() => ui.RunAsync(EmulatorFixViewTests.VerifyEquipmentPurchase, nameof(RecognizedEquipment_ShowsAcquiredInShoppingListAndReloads));
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task OperatorPicker_InteractionAcrossThemes(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => OperatorPickerPerformanceViewTests.VerifyInteraction(theme, night), $"OperatorPicker-Interaction-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    public Task OperatorPicker_VirtualizesTwoColumns(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => OperatorPickerPerformanceViewTests.VerifyVirtualization(theme, night), $"OperatorPicker-Virtualization-{theme}-{night}");
+
+    [Fact]
+    public async Task UiFailure_ClosesWindowsAndRestoresTheme()
+    {
+        var closed = false;
+        var failure = await Assert.ThrowsAsync<InvalidOperationException>(() => ui.RunAsync(() =>
+        {
+            var window = new Window { ShowActivated = false, ShowInTaskbar = false, Opacity = 0 };
+            window.Closed += (_, _) => closed = true;
+            ThemeManager.Apply(false);
+            throw new InvalidOperationException("simulated UI assertion failure");
+        }, "failure isolation"));
+        failure.Message.Should().Be("simulated UI assertion failure");
+        closed.Should().BeTrue();
+        await Application.Current.Dispatcher.InvokeAsync(() =>
+        {
+            Application.Current.Windows.Count.Should().Be(0);
+            ThemeManager.IsNight.Should().BeTrue();
+        });
+    }
+
+    [Fact]
+    public Task ShopEconomy_RendersAndResetsAcrossThemesAndWidths() => ui.RunAsync(() =>
+    {
+        var vm = new TrackingViewModel();
+        var view = new TrackingView { DataContext = vm };
+        var row = (Border)view.FindName("EconomyRow");
+        var round = (TextBlock)view.FindName("EconomyRound");
+        var money = (TextBlock)view.FindName("EconomyMoney");
+        var cost = (TextBlock)view.FindName("EconomyCost");
+        var mode = (TextBlock)view.FindName("EconomyMode");
+        foreach (var theme in Enum.GetValues<GameShopTheme>())
+        foreach (var night in new[] { false, true })
+        foreach (var width in new[] { 280, 360 })
+        {
+            void Layout()
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                view.Measure(new Size(width, 900));
+                view.Arrange(new Rect(0, 0, width, 900));
+                view.UpdateLayout();
+            }
+            ThemeManager.Apply(night);
+            vm.Economy = null;
+            Layout();
+            row.Visibility.Should().Be(Visibility.Collapsed);
+            vm.Economy = new(99, 999, 999, false, "规程等级20", true);
+            Layout();
+            row.Visibility.Should().Be(Visibility.Visible);
+            round.Text.Should().Be("99");
+            money.Text.Should().Be("999");
+            cost.Text.Should().Be("999");
+            mode.Text.Should().Be("规程等级20");
+            foreach (var text in new[] { round, money, cost, mode })
+                text.DesiredSize.Width.Should().BeLessThanOrEqualTo(text.ActualWidth + 1);
+            var output = Path.Combine(TestOutput.Directory, "shop-economy");
+            Directory.CreateDirectory(output);
+            var bitmap = new RenderTargetBitmap(width, 900, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(view);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using (var file = File.Create(Path.Combine(output, $"{theme}-{night}-{width}.png"))) encoder.Save(file);
+            vm.Economy = new(1, null, null, true, "标准模拟", true);
+            Layout();
+            money.Text.Should().Be("–");
+            cost.Text.Should().Be("满级");
+            mode.Text.Should().Be("标准模拟");
+            vm.Economy = null;
+            Layout();
+            row.Visibility.Should().Be(Visibility.Collapsed);
+        }
+    }, nameof(ShopEconomy_RendersAndResetsAcrossThemesAndWidths));
+
+    [Fact]
+    public Task EnemyHp_FocusesRecognizedDifficulty() => ui.RunAsync(() =>
+    {
+        var bosses = new BossDataService();
+        bosses.LoadAsync(Path.Combine(AppContext.BaseDirectory, "TestData", "Regulation")).GetAwaiter().GetResult();
+        var boss = bosses.Lookup("假想敌：胄")!;
+        var vm = new EnemyViewModel();
+        vm.Update(new(boss.Name, ["特训敌人·元素"], []), boss, [new() { TypeName = "元素" }]);
+        var view = new EnemyView { DataContext = vm };
+        var current = (Border)view.FindName("CurrentBossHpCard");
+        var currentText = (TextBlock)view.FindName("CurrentBossHpText");
+        var other = (Expander)view.FindName("OtherBossHpExpander");
+        var items = (ItemsControl)view.FindName("SingleBossHpItems");
+        foreach (var theme in Enum.GetValues<GameShopTheme>())
+        foreach (var night in new[] { false, true })
+        foreach (var width in new[] { 280, 360 })
+        {
+            void Layout()
+            {
+                Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+                view.Measure(new Size(width, 1400));
+                view.Arrange(new Rect(0, 0, width, 1400));
+                view.UpdateLayout();
+            }
+            ThemeManager.Apply(night);
+            vm.RegulationLevel = null;
+            Layout();
+            current.Visibility.Should().Be(Visibility.Collapsed);
+            other.IsExpanded.Should().BeTrue();
+            items.Items.Count.Should().Be(21);
+            vm.RegulationLevel = 7;
+            Layout();
+            current.Visibility.Should().Be(Visibility.Visible);
+            currentText.Text.Should().Be(BossHpCell.From(boss.Hp.Single(hp => hp.Mode == "mode_single_7")).Hp);
+            other.IsExpanded.Should().BeFalse();
+            other.Header.Should().Be("其他难度血量");
+            items.Items.Count.Should().Be(20);
+            var output = Path.Combine(TestOutput.Directory, "boss-hp-focus");
+            Directory.CreateDirectory(output);
+            var bitmap = new RenderTargetBitmap(width, 1400, 96, 96, PixelFormats.Pbgra32);
+            bitmap.Render(view);
+            var encoder = new PngBitmapEncoder();
+            encoder.Frames.Add(BitmapFrame.Create(bitmap));
+            using (var file = File.Create(Path.Combine(output, $"{theme}-{night}-{width}.png"))) encoder.Save(file);
+            other.IsExpanded = true;
+            vm.OtherBossHpExpanded.Should().BeTrue();
+            vm.RegulationLevel = 8;
+            Layout();
+            other.IsExpanded.Should().BeFalse();
+            currentText.Text.Should().Be(BossHpCell.From(boss.Hp.Single(hp => hp.Mode == "mode_single_8")).Hp);
+        }
+    }, nameof(EnemyHp_FocusesRecognizedDifficulty));
+
+    [Fact]
+    public Task OperatorPicker_PreservesSelectionWhileScrolling() => ui.RunAsync(OperatorPickerTests.VerifySelection, nameof(OperatorPicker_PreservesSelectionWhileScrolling));
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task PlannerChrome_HasReadableContrast(GameShopTheme theme, bool night) => ui.RunAsync(() =>
+    {
+        var data = new JsonDataStore(Path.Combine(AppContext.BaseDirectory, "TestData", "Regulation"));
+        var operators = data.LoadOperatorsAsync().GetAwaiter().GetResult();
+        var (equipment, _) = data.LoadEquipmentAsync().GetAwaiter().GetResult();
+        var (covenants, map) = data.LoadCovenantsAsync().GetAwaiter().GetResult();
+        var calculator = new CovenantCalculator(operators, covenants, map);
+        var folder = Path.Combine(Path.GetTempPath(), "planner-contrast-" + Guid.NewGuid().ToString("N"));
+        var panel = new SidePanelWindow(new OperatorBrowseViewModel(), new EquipmentBrowseViewModel(),
+            new TrackingViewModel(), new GameStateViewModel(), new BanViewModel(), new EnemyViewModel(),
+            new LineupViewModel(new LineupStore(Path.Combine(folder, "lineups"), calculator.EquipmentRules), calculator),
+            new LineupShareService(calculator.EquipmentRules, Path.Combine(folder, "share")), operators, equipment, [],
+            new SettingsManager(folder), theme, new SidePanelPositionSettings { FreeMovement = true }, covenants: covenants)
+        { Opacity = 0, ShowActivated = false, ShowInTaskbar = false, Left = -20000, Top = -20000, Height = 1000 };
+        panel.Show();
+        ThemeManager.Apply(night);
+        ((TabControl)panel.FindName("MainTabs")).SelectedItem = panel.FindName("LineupsTab");
+        ((ListBox)panel.FindName("LineupsSegment")).SelectedIndex = 1;
+        panel.PlannerVm.IsActive = false;
+        panel.PlannerVm.AllCovenants.Single(c => c.Name == "乌萨斯").Level = 2;
+        panel.PlannerVm.AllCovenants.Single(c => c.Name == "奥术").Level = 2;
+        panel.PlannerVm.StatusText = "计算完成";
+        panel.PlannerVm.StatusDetail = "0.0 秒 · 改动后自动重算";
+        var view = (LineupPlannerView)panel.FindName("PlannerView");
+        var output = Path.Combine(TestOutput.Directory, "planner-chrome-contrast");
+        Directory.CreateDirectory(output);
+        using var assertions = new FluentAssertions.Execution.AssertionScope();
+        foreach (var width in new[] { 280, 360, 400 })
+        foreach (var results in new[] { false, true })
+        {
+            panel.Width = width;
+            panel.PlannerVm.ShowResults = results;
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            Save((FrameworkElement)panel.Content, Path.Combine(output, $"{theme}-{night}-{width}-{results}.png"));
+            var texts = new[] { "GoalTabButton", "ResultTabButton" }
+                .SelectMany(name => Descendants<TextBlock>((Button)view.FindName(name)))
+                .Concat(Descendants<TextBlock>(view).Where(t => t.Text is "计算完成" or "0.0 秒 · 改动后自动重算")).ToList();
+            texts.Should().HaveCount(4);
+            foreach (var text in texts)
+            {
+                var foreground = ((SolidColorBrush)text.Foreground).Color;
+                var background = Background(text);
+                var a = Luminance(foreground);
+                var b = Luminance(background);
+                ((Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05)).Should().BeGreaterThanOrEqualTo(4.5,
+                    $"{theme}, night={night}, width={width}, results={results}, text={text.Text}");
+            }
+        }
+        panel.Close();
+
+        static Color Background(DependencyObject element)
+        {
+            for (var parent = VisualTreeHelper.GetParent(element); parent is not null; parent = VisualTreeHelper.GetParent(parent))
+                if (parent is Border { Background: SolidColorBrush brush } && brush.Color.A == 255) return brush.Color;
+            throw new InvalidOperationException("Planner text has no opaque background.");
+        }
+        static double Luminance(Color color)
+        {
+            static double Linear(byte value) => value / 255.0 <= 0.04045
+                ? value / 255.0 / 12.92 : Math.Pow((value / 255.0 + 0.055) / 1.055, 2.4);
+            return 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+        }
+    }, $"{nameof(PlannerChrome_HasReadableContrast)}-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task TransientHints_HaveReadableContrast(GameShopTheme theme, bool night) => ui.RunAsync(() =>
+    {
+        var folder = Path.Combine(Path.GetTempPath(), "hint-contrast-" + Guid.NewGuid().ToString("N"));
+        var calculator = new CovenantCalculator([], [], new Dictionary<string, string>());
+        var panel = new SidePanelWindow(new OperatorBrowseViewModel(), new EquipmentBrowseViewModel(),
+            new TrackingViewModel(), new GameStateViewModel(), new BanViewModel(), new EnemyViewModel(),
+            new LineupViewModel(new LineupStore(Path.Combine(folder, "lineups"), calculator.EquipmentRules), calculator),
+            new LineupShareService(calculator.EquipmentRules, Path.Combine(folder, "share")), [], [], [],
+            new SettingsManager(folder), GameShopTheme.Terminal, new SidePanelPositionSettings());
+        var content = (FrameworkElement)panel.Content;
+        panel.Content = null;
+        var host = new Window { Content = content, Width = 280, Height = 900, WindowStyle = WindowStyle.None,
+            Opacity = 0, ShowActivated = false, ShowInTaskbar = false, Left = -20000, Top = -20000 };
+        host.Show();
+        ThemeManager.Apply(night);
+        var toast = (Border)panel.FindName("ToastBorder");
+        var toastText = (TextBlock)panel.FindName("ToastText");
+        toastText.Text = "已追踪阵容“示例阵容”：新增 7 干员 / 2 装备";
+        toast.Visibility = Visibility.Visible;
+        toast.Opacity = 1;
+        var tooltip = new ToolTip { Content = "把这套阵容的干员加入追踪" };
+        tooltip.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+        tooltip.Arrange(new Rect(tooltip.DesiredSize));
+        tooltip.UpdateLayout();
+        var tooltipText = Descendants<TextBlock>(tooltip).Single(t => t.Text == (string)tooltip.Content);
+        var output = Path.Combine(TestOutput.Directory, "hint-contrast");
+        Directory.CreateDirectory(output);
+        using var assertions = new FluentAssertions.Execution.AssertionScope();
+        foreach (var (name, picker) in new[]
+        {
+            ("equipment", new SimplePickerDialog([new Equipment { Name = "示例装备", Tier = 3,
+                Normal = new EquipmentVariant { EffectDescription = "提升攻击力。" } }], null, false)),
+            ("strategy", new SimplePickerDialog("选择策略", [new SimplePickerDialog.PickerItem(
+                "example", "示例策略", null, Summary: "示例策略：提升本局阵容的作战能力。")], null))
+        })
+        {
+            var pickerContent = (FrameworkElement)picker.Content;
+            picker.Content = null;
+            new Window { Content = pickerContent, Width = 420, Height = 300, WindowStyle = WindowStyle.None,
+                Opacity = 0, ShowActivated = false, ShowInTaskbar = false, Left = -20000, Top = -20000 }.Show();
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            var list = (ListBox)picker.FindName("ItemsList");
+            var item = (ListBoxItem)list.ItemContainerGenerator.ContainerFromIndex(0);
+            var summary = (ToolTip)item.ToolTip;
+            summary.PlacementTarget = item;
+            summary.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+            summary.Arrange(new Rect(summary.DesiredSize));
+            summary.UpdateLayout();
+            var text = (TextBlock)summary.Content;
+            text.Text.Should().NotBeNullOrEmpty();
+            ((SolidColorBrush)text.Foreground).Color.Should().Be(((SolidColorBrush)tooltip.Foreground).Color,
+                $"{name} summary inherits the readable tooltip text color in {theme}, night={night}");
+            summary.Background.Should().BeSameAs(tooltip.Background);
+            Save(summary, Path.Combine(output, $"{theme}-{night}-{name}-summary.png"));
+        }
+        foreach (var width in new[] { 280, 360 })
+        {
+            host.Width = width;
+            content.Measure(new Size(width, 900));
+            content.Arrange(new Rect(0, 0, width, 900));
+            content.UpdateLayout();
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            toast.IsVisible.Should().BeTrue();
+            Save(tooltip, Path.Combine(output, $"{theme}-{night}-{width}-tooltip.png"));
+            var toastPreview = new Border { Width = toast.ActualWidth, Height = toast.ActualHeight, Background = new VisualBrush(toast) };
+            toastPreview.Measure(toast.RenderSize);
+            toastPreview.Arrange(new Rect(toast.RenderSize));
+            Save(toastPreview, Path.Combine(output, $"{theme}-{night}-{width}-toast.png"));
+            var surface = ((SolidColorBrush)panel.FindResource("PanelBackgroundBrush")).Color;
+            foreach (var (text, background) in new[] { (tooltipText, tooltip.Background), (toastText, toast.Background) })
+            {
+                var foreground = ((SolidColorBrush)text.Foreground).Color;
+                var color = ((SolidColorBrush)background).Color;
+                var alpha = color.A / 255.0;
+                var composite = Color.FromRgb((byte)(color.R * alpha + surface.R * (1 - alpha)),
+                    (byte)(color.G * alpha + surface.G * (1 - alpha)), (byte)(color.B * alpha + surface.B * (1 - alpha)));
+                var a = Luminance(foreground);
+                var b = Luminance(composite);
+                var contrast = (Math.Max(a, b) + 0.05) / (Math.Min(a, b) + 0.05);
+                contrast.Should().BeGreaterThanOrEqualTo(4.5, $"{theme}, night={night}, width={width}, text={text.Text}");
+            }
+        }
+
+        static double Luminance(Color color)
+        {
+            static double Linear(byte value) => value / 255.0 <= 0.04045
+                ? value / 255.0 / 12.92 : Math.Pow((value / 255.0 + 0.055) / 1.055, 2.4);
+            return 0.2126 * Linear(color.R) + 0.7152 * Linear(color.G) + 0.0722 * Linear(color.B);
+        }
+    }, $"{nameof(TransientHints_HaveReadableContrast)}-{theme}-{night}");
+
+    [Fact]
+    public Task LineupEditor_FiltersAndEditsLineups() => ui.RunAsync(LineupFeatureTests.Verify, nameof(LineupEditor_FiltersAndEditsLineups));
+
+    [Fact]
+    public Task CandidateEquipment_PickerEditorAndTracking() => ui.RunAsync(CandidateEquipmentViewTests.Verify, nameof(CandidateEquipment_PickerEditorAndTracking));
+
+    [Fact]
+    public Task LineupRecommendations_FilterAndOpenRepair() => ui.RunAsync(LineupRecommendationViewTests.Verify, nameof(LineupRecommendations_FilterAndOpenRepair));
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task LineupStates_FilterAndShowPendingRecommendations(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => LineupStateFilterViewTests.Verify(theme, night), $"{nameof(LineupStates_FilterAndShowPendingRecommendations)}-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task EditorRedesign_PickersAndCovenantIcons(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => EditorRedesignViewTests.Verify(theme, night), $"{nameof(EditorRedesign_PickersAndCovenantIcons)}-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task EditorCopy_SubmenuAndPhaseResult(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => EditorCopyMenuTests.Verify(theme, night), $"{nameof(EditorCopy_SubmenuAndPhaseResult)}-{theme}-{night}");
+
+    [Fact]
+    public Task UpdateSettings_TrayAndHotkeys() => ui.RunAsync(UpdateAndTrayTests.Verify, nameof(UpdateSettings_TrayAndHotkeys));
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task Tracking_StageSelection(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => TrackingStageViewTests.Verify(theme, night), $"{nameof(Tracking_StageSelection)}-{theme}-{night}");
+
+    [Fact]
+    public Task Tracking_RendersAcrossThemesAndWidths() => ui.RunAsync(TrackingWorkflowViewTests.Verify, nameof(Tracking_RendersAcrossThemesAndWidths));
+
+    [Fact]
+    public Task Tracking_WorkflowUpdatesTargets() => ui.RunAsync(TrackingWorkflowViewTests.VerifyWorkflow, nameof(Tracking_WorkflowUpdatesTargets));
+
+    [Fact]
+    public Task Tracking_EquipmentAndGroups() => ui.RunAsync(TrackingWorkflowViewTests.VerifyEquipmentAndGroups, nameof(Tracking_EquipmentAndGroups));
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task EquipmentCompletion_KeepsEquipmentAcrossReload(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => EquipmentCompletionViewTests.Verify(theme, night), $"{nameof(EquipmentCompletion_KeepsEquipmentAcrossReload)}-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task OperatorCatalogue_ShowsSupportAndSelectedCustom(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => OperatorCatalogueViewTests.Verify(theme, night), $"{nameof(OperatorCatalogue_ShowsSupportAndSelectedCustom)}-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task CoreBan_UpdatesCodexAndPreservesManualBan(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => CoreBanViewTests.Verify(theme, night), $"{nameof(CoreBan_UpdatesCodexAndPreservesManualBan)}-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task PlannerLockedBan_PausesAndRestoresAcrossThemes(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => PlannerLockedBanViewTests.Verify(theme, night), $"{nameof(PlannerLockedBan_PausesAndRestoresAcrossThemes)}-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task RecognitionHotkey_SettingsAndDispatch(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => RecognitionHotkeyViewTests.Verify(theme, night), $"{nameof(RecognitionHotkey_SettingsAndDispatch)}-{theme}-{night}");
+
+    [Fact]
+    public Task Codex_PreservesFiltersAndNavigation() => ui.RunAsync(ClearAndLineupSourceViewTests.VerifyCodex, nameof(Codex_PreservesFiltersAndNavigation));
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Terminal, true)]
+    [InlineData(GameShopTheme.Ursus, false)]
+    [InlineData(GameShopTheme.Ursus, true)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task RunInfo_BansAndEnemyRemainUsable(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => RunInfoViewTests.Verify(theme, night), $"{nameof(RunInfo_BansAndEnemyRemainUsable)}-{theme}-{night}");
+
+    [Fact]
+    public Task ClearInputs_PreserveLineupSources() => ui.RunAsync(ClearAndLineupSourceViewTests.Verify, nameof(ClearInputs_PreserveLineupSources));
+
+    [Fact]
+    public Task SklandImport_ReviewsAndSavesStages() => ui.RunAsync(SklandImportViewTests.Verify, nameof(SklandImport_ReviewsAndSavesStages));
+
+    [Fact]
+    public Task UpdateDialog_ReportsDownloadProgress() => ui.RunAsync(() =>
+    {
+        var info = new ASPAssistant.Core.Services.UpdateInfo(
+            "v9.9.9", "9.9.9", "- 测试更新说明", "https://example.test/a.zip", "a.zip", null);
+        // 不 Show()：在测试宿主里显示窗口会拉起到前台并可能拖垮 testhost。
+        var dialog = new UpdateDialog(info);
+        dialog.ReportProgress(0.42);
+        var bar = (System.Windows.Controls.ProgressBar)dialog.FindName("DialogProgress");
+        var percent = (TextBlock)dialog.FindName("ProgressPercentText");
+        var hint = (TextBlock)dialog.FindName("DownloadHintText");
+        bar.Value.Should().Be(42);
+        percent.Text.Should().Be("42%");
+        hint.Text.Should().StartWith("正在下载安装包");
+
+        dialog.ReportProgress(1.0);
+        bar.Value.Should().Be(100);
+        percent.Text.Should().Be("100%");
+        hint.Text.Should().Contain("立即重启");
+        dialog.ReportFailure("更新源返回 HTTP 503");
+        hint.Text.Should().Contain("下载失败").And.Contain("503").And.Contain("重试");
+        bar.Visibility.Should().Be(Visibility.Collapsed);
+        percent.Visibility.Should().Be(Visibility.Collapsed);
+        dialog.ReportProgress(0);
+        bar.Visibility.Should().Be(Visibility.Visible);
+        percent.Visibility.Should().Be(Visibility.Visible);
+        bar.Value.Should().Be(0);
+        percent.Text.Should().Be("0%");
+        hint.Text.Should().StartWith("正在下载安装包");
+        dialog.Close();
+    }, nameof(UpdateDialog_ReportsDownloadProgress));
+
+    [Fact]
+    public Task ThemeSwitch_UpdatesControlsAndPreservesHighlightAndSelection() => ui.RunAsync(() =>
+    {
+        var vm = new OperatorBrowseViewModel();
+        vm.LoadOperators([
+            new() { Name = "同盟甲", Tier = 2, CoreCovenants = ["炎"], AdditionalCovenants = ["灵巧"] },
+            new() { Name = "同盟乙", Tier = 3, CoreCovenants = ["炎"], AdditionalCovenants = ["灵巧"] },
+            new() { Name = "异盟", Tier = 2, CoreCovenants = ["谢拉格"], AdditionalCovenants = ["坚守"] }
+        ]);
+        vm.SetAvailableCovenants(["炎", "灵巧"]);
+        var view = new OperatorBrowseView { DataContext = vm };
+        var host = new Window { Content = view, Width = 360, Height = 720, Opacity = 0,
+            ShowActivated = false, ShowInTaskbar = false, Left = -20000, Top = -20000 };
+        host.SetResourceReference(Window.BackgroundProperty, "PanelBackgroundBrush");
+        host.Show();
+        var filter = (System.Windows.Controls.Primitives.ToggleButton)view.FindName("FilterToggle");
+        filter.IsChecked = true;
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        var selected = vm.CoreChips.Single(c => c.Value == "炎");
+        var tier = vm.TierChips.Single(c => c.Value == "2");
+        var coreControl = Descendants<System.Windows.Controls.Primitives.ToggleButton>(view).Single(c => ReferenceEquals(c.DataContext, selected));
+        var tierControl = Descendants<System.Windows.Controls.Primitives.ToggleButton>(view).Single(c => ReferenceEquals(c.DataContext, tier));
+        coreControl.IsChecked = true;
+        tierControl.IsChecked = true;
+        ((TextBox)view.FindName("SearchBox")).Text = "同盟";
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        vm.FilteredOperators.Select(o => o.Name).Should().Equal("同盟甲");
+        var activeCount = vm.ActiveFilterCount;
+        var dialog = new ConfirmDialog("主题切换验证", "切换日间、夜间及主题后，正文与操作文字应保持清晰。")
+        { Owner = host, Opacity = 0, ShowActivated = false, ShowInTaskbar = false };
+        dialog.Show();
+        var output = Path.Combine(TestOutput.Directory, "theme-switch");
+        Directory.CreateDirectory(output);
+        var backgrounds = new HashSet<Color>();
+        foreach (var night in new[] { false, true })
+        {
+            ThemeManager.Apply(night);
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            view.UpdateLayout(); dialog.UpdateLayout();
+            var expected = new ResourceDictionary { Source = new Uri(
+                $"/HongxueCompanion;component/Resources/Themes/Muelsyse.{(night ? "Dark" : "Light")}.xaml", UriKind.Relative) };
+            Color ColorOf(string key) => ((SolidColorBrush)expected[key]).Color;
+            ((SolidColorBrush)view.Background).Color.Should().Be(ColorOf("PanelBackgroundBrush"));
+            backgrounds.Add(((SolidColorBrush)view.Background).Color);
+            ((SolidColorBrush)((TextBox)view.FindName("SearchBox")).Foreground).Color.Should().Be(ColorOf("TextPrimaryBrush"));
+            view.DataContext.Should().BeSameAs(vm);
+            vm.CoreChips.Single(c => c.Value == "炎").Should().BeSameAs(selected);
+            vm.SelectedTierFilters.Should().Equal(2);
+            vm.CoreChips.Where(c => c.IsSelected).Select(c => c.Value).Should().Equal("炎");
+            vm.SearchText.Should().Be("同盟");
+            vm.ActiveFilterCount.Should().Be(activeCount);
+            vm.HighlightedCovenants.Should().BeEquivalentTo("炎", "灵巧");
+            vm.FilteredOperators.Select(o => o.Name).Should().Equal("同盟甲");
+            filter.IsChecked.Should().BeTrue();
+            coreControl.IsChecked.Should().BeTrue(); tierControl.IsChecked.Should().BeTrue();
+            selected.IsHighlighted.Should().BeTrue();
+            var coreBorder = (Border)coreControl.Template.FindName("bg", coreControl);
+            ((SolidColorBrush)coreBorder.Background).Color.Should().Be(ColorOf("AccentSoftBrush"));
+            ((SolidColorBrush)coreBorder.BorderBrush).Color.Should().Be(ColorOf("AccentBorderBrush"));
+            ((SolidColorBrush)((TextBlock)coreControl.Template.FindName("label", coreControl)).Foreground).Color.Should().Be(ColorOf("AccentBrush"));
+            var dot = (Border)coreControl.Template.FindName("dot", coreControl);
+            dot.Visibility.Should().Be(Visibility.Visible);
+            ((SolidColorBrush)dot.Background).Color.Should().Be(ColorOf("FinalBrush"));
+            ((SolidColorBrush)((Border)tierControl.Template.FindName("bg", tierControl)).Background).Color.Should().Be(ColorOf("AccentSolidBrush"));
+            ((SolidColorBrush)((TextBlock)tierControl.Template.FindName("label", tierControl)).Foreground).Color.Should().Be(ColorOf("OnAccentBrush"));
+            ((SolidColorBrush)dialog.Background).Color.Should().Be(ColorOf("PanelBackgroundBrush"));
+            ((SolidColorBrush)((TextBlock)dialog.FindName("MessageText")).Foreground).Color.Should().Be(ColorOf("TextPrimaryBrush"));
+            foreach (var (name, window) in new[] { ("catalogue", host), ("dialog", (Window)dialog) })
+            {
+                var content = (FrameworkElement)window.Content;
+                var drawing = new DrawingVisual();
+                using (var context = drawing.RenderOpen())
+                {
+                    context.DrawRectangle(window.Background, null, new Rect(content.RenderSize));
+                    context.DrawRectangle(new VisualBrush(content), null, new Rect(content.RenderSize));
+                }
+                var bitmap = new RenderTargetBitmap((int)Math.Ceiling(content.ActualWidth), (int)Math.Ceiling(content.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+                bitmap.Render(drawing);
+                var encoder = new PngBitmapEncoder(); encoder.Frames.Add(BitmapFrame.Create(bitmap));
+                using var file = File.Create(Path.Combine(output, $"muelsyse-{(night ? "night" : "day")}-{name}.png")); encoder.Save(file);
+            }
+        }
+        backgrounds.Should().HaveCount(2, "the day and night palettes must actually reach the existing controls");
+        vm.ClearCovenantHighlights();
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        ((Border)coreControl.Template.FindName("dot", coreControl)).Visibility.Should().Be(Visibility.Collapsed);
+        coreControl.IsChecked.Should().BeTrue();
+        coreControl.IsChecked = false; tierControl.IsChecked = false;
+        ((TextBox)view.FindName("SearchBox")).Text = "";
+        Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+        vm.FilteredOperators.Should().HaveCount(3);
+        dialog.Close(); host.Close();
+    }, nameof(ThemeSwitch_UpdatesControlsAndPreservesHighlightAndSelection));
+
+    private static IEnumerable<T> Descendants<T>(DependencyObject parent) where T : DependencyObject
+    {
+        for (var i = 0; i < VisualTreeHelper.GetChildrenCount(parent); i++)
+        {
+            var child = VisualTreeHelper.GetChild(parent, i);
+            if (child is T result) yield return result;
+            foreach (var descendant in Descendants<T>(child)) yield return descendant;
+        }
+    }
+
+    [Theory]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task SklandCompleteEditor(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => SklandCompleteEditorViewTests.Verify(theme, night), nameof(SklandCompleteEditor));
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task AutoRecommend(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => AutoPlanViewTests.Verify(theme, night), $"AutoRecommend-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task GameStartSettingsAndScaleRestore(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => GameStartSettingsViewTests.Verify(theme, night), $"GameStartSettings-{theme}-{night}");
+
+    [Theory]
+    [InlineData(GameShopTheme.Terminal, false)]
+    [InlineData(GameShopTheme.Closure, false)]
+    [InlineData(GameShopTheme.Closure, true)]
+    public Task StageRepairPreview(GameShopTheme theme, bool night)
+        => ui.RunAsync(() => StageRepairViewTests.Verify(theme, night), $"StageRepairPreview-{theme}-{night}");
+
+    [Fact]
+    public Task Issue32_DesktopAssociationDoesNotWaitForAdb()
+        => ui.RunAsync(Issue32ViewTests.VerifyWindowAssociation, nameof(Issue32_DesktopAssociationDoesNotWaitForAdb));
+
+    private static void Save(FrameworkElement element, string path)
+    {
+        var bitmap = new RenderTargetBitmap((int)Math.Ceiling(element.ActualWidth),
+            (int)Math.Ceiling(element.ActualHeight), 96, 96, PixelFormats.Pbgra32);
+        bitmap.Render(element);
+        var encoder = new PngBitmapEncoder();
+        encoder.Frames.Add(BitmapFrame.Create(bitmap));
+        using var stream = File.Create(path);
+        encoder.Save(stream);
+    }
+}
