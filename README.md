@@ -1,15 +1,15 @@
 <div align="center">
-  <img src="docs/images/hongxue-logo-large.png" width="280" alt="鸿雪画框图标"/>
+  <img src="docs/images/miumiu-icon.png" width="190" alt="缪缪水环图标"/>
   <h1>缪缪·卫戍助手</h1>
-  <p>Hongxue Stronghold Companion</p>
-  <p>明日方舟·卫戍协议 辅助工具<br/>基于 Moonfair/ASP_Assistant 修改，由 MaaFramework 提供图像识别能力。</p>
+  <p>Muelsyse Stronghold Companion · 个人改造版</p>
+  <p>明日方舟·卫戍协议 辅助工具<br/>基于 <a href="https://github.com/bingyunhe/hongxue-stronghold-companion">鸿雪·卫戍助手</a> 改造，由 MaaFramework 提供图像识别能力。</p>
   <p>
     <img src="https://img.shields.io/badge/platform-Windows-blue?style=flat-square" alt="Windows"/>
     <img src="https://img.shields.io/badge/.NET-8.0-purple?style=flat-square" alt=".NET 8"/>
     <img src="https://img.shields.io/badge/game-卫戍协议·规程-orange?style=flat-square" alt="卫戍协议·规程"/>
     <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache%202.0-green?style=flat-square" alt="Apache 2.0"/></a>
   </p>
-  <p><a href="https://github.com/Moonfair/ASP_Assistant">原项目</a> · <a href="https://github.com/bingyunhe/hongxue-stronghold-companion/issues">问题反馈</a></p>
+  <p><a href="https://github.com/Moonfair/ASP_Assistant">原项目</a> · <a href="https://github.com/AbyssMuxia/miumiu-stronghold/issues">问题反馈</a></p>
 </div>
 
 ---
@@ -39,6 +39,18 @@
 
 ## 简介
 
+> **这是个人改造版。** 原版是 [鸿雪·卫戍助手](https://github.com/bingyunhe/hongxue-stronghold-companion)，界面与图标被我换成了《明日方舟》干员**缪尔赛思（Muelsyse）**主题，其余功能与上游一致。非官方、供个人使用，请勿用于商业用途。
+
+### 这一版改了什么
+
+| 方面 | 说明 |
+| --- | --- |
+| 主题 | 删掉终端 / 乌萨斯 / 可露希尔六套配色，只留**缪尔赛思明、暗两套**（奶白 + 水绿 / 墨绿夜色），可一键切换 |
+| 图标 | 手做的 Q 版缪缪水环徽章，透明底，含 16–256 六档尺寸，标题栏、托盘、任务栏同步 |
+| 名称 | 显示名统一为「缪缪·卫戍助手」 |
+| 更新 | 更新源指向本仓库的 Releases，不再跟随上游 |
+| 便携 | 用户配置目录写不进去时，自动回退到程序目录下的 `settings` |
+
 缪缪·卫戍助手是《明日方舟》卫戍协议的侧边辅助工具，读取游戏画面，帮助录入本局信息、标记商店追踪目标，并提供干员和装备查询、阵容管理、阵容规划与站位参考。支持 PC 客户端和 MuMu、雷电 / ADB 连接。
 
 项目原名 ASP Assistant · Arknights。v1.9.4 起根目录主入口改为 `HongxueCompanion.exe`，保留 `ASPAssistant.App.exe` 兼容旧版自动更新和已有快捷方式；主程序与依赖集中到 `app` 文件夹，许可与归属文件集中到 `licenses`。v1.4.0 及之后版本无需先安装 v1.9.3，可直接自动更新；更早版本建议完整下载安装。v1.9.0 起配置保存在 `%APPDATA%\HongxueCompanion`，启动时自动合并旧项目配置，无需手动搬迁阵容。
@@ -50,11 +62,11 @@
 | 阵容 | 我的阵容 / 规划；目标盟约筛选、本局推荐、受禁用影响后的修补与分阶段编辑 |
 | 对局信息 | 本局 Ban 盟约和禁用干员、截屏录入、敌方领袖与特训敌人资料 |
 
-本文和截图以当前开发源码为准，可下载版本的内容以[发布页说明](https://github.com/bingyunhe/hongxue-stronghold-companion/releases/latest)为准。
+本文和截图以当前开发源码为准，可下载版本的内容以[发布页说明](https://github.com/AbyssMuxia/miumiu-stronghold/releases/latest)为准。
 
 ## 快速开始
 
-1. 从 [Releases](https://github.com/bingyunhe/hongxue-stronghold-companion/releases/latest) 的 Assets 下载以 `-win-x64.zip` 结尾的 Windows 包；`Source code` 是源码。
+1. 从 [Releases](https://github.com/AbyssMuxia/miumiu-stronghold/releases/latest) 的 Assets 下载以 `-win-x64.zip` 结尾的 Windows 包；`Source code` 是源码。
 2. 右键“全部解压”到独立目录，保留全部文件及 `data`、`runtimes` 等文件夹。
 3. 进入解压后的应用目录，双击根目录的 `HongxueCompanion.exe`。若 ZIP 内有同名顶层文件夹，请先打开它，并保留完整的 `app` 文件夹。独立运行包带有 .NET、识别模型和所需运行库。
 4. 首次启动时选择与游戏一致的商店主题；也可在设置中开启自动主题。需要时配置截屏录入和隐藏助手快捷键。
@@ -64,11 +76,23 @@
 
 **更新**：正式发行版检查本仓库 Releases，检测到新版后由用户选择下载；校验并暂存后，再由用户选择是否重启更新。手动更新时先退出旧程序，再解压新版；个人追踪、阵容和设置保存在本机用户数据目录。
 
-**校验下载**：发布页提供 `SHA256SUMS.txt`，可用 PowerShell `Get-FileHash` 计算所下载 ZIP 的 SHA256 并核对。`PACKAGE-MANIFEST.txt` 记录版本、资源数量与 ZIP 哈希。各版本变化见[发布说明](https://github.com/bingyunhe/hongxue-stronghold-companion/releases/latest)。
+**校验下载**：发布页提供 `SHA256SUMS.txt`，可用 PowerShell `Get-FileHash` 计算所下载 ZIP 的 SHA256 并核对。`PACKAGE-MANIFEST.txt` 记录版本、资源数量与 ZIP 哈希。各版本变化见[发布说明](https://github.com/AbyssMuxia/miumiu-stronghold/releases/latest)。
 
 ## 截图
 
-以下截图由当前开发源码使用公开游戏数据和示例阵容直接渲染，不含个人游戏记录。界面已统一为缪尔赛思配色，可切换日间 / 夜间；截图尚未按新配色重新渲染。
+### 缪尔赛思主题（本改造版）
+
+| 设置 · 日间 | 设置 · 夜间 |
+| :---: | :---: |
+| ![日间设置](docs/images/miumiu-settings-day.png) | ![夜间设置](docs/images/miumiu-settings-night.png) |
+
+| 图鉴 · 日间 | 图鉴 · 夜间 |
+| :---: | :---: |
+| ![日间图鉴](docs/images/miumiu-catalogue-day.png) | ![夜间图鉴](docs/images/miumiu-catalogue-night.png) |
+
+### 功能截图
+
+以下截图由当前开发源码使用公开游戏数据和示例阵容直接渲染，不含个人游戏记录。下列功能截图仍由上游旧配色渲染，界面配色以上方「缪尔赛思主题」一栏为准。
 
 | 图鉴 · 干员 | 图鉴 · 装备 | 追踪 · 购买清单 |
 | :---: | :---: | :---: |
@@ -295,7 +319,8 @@ python fetch_spdatabase.py --skip-bosses --skip-enemies
 
 - 感谢 [@k99k5](https://github.com/k99k5) 通过 [PR #27](https://github.com/bingyunhe/hongxue-stronghold-companion/pull/27) 提供自动规划的初始实现。本版本在其基础上进行了功能适配与扩展。
 
-- [Moonfair/ASP_Assistant](https://github.com/Moonfair/ASP_Assistant)：本项目的上游代码与设计基础。
+- [bingyunhe/hongxue-stronghold-companion](https://github.com/bingyunhe/hongxue-stronghold-companion)：**本改造版的直接上游**，主题、图标与名称的改动均基于此仓库。
+- [Moonfair/ASP_Assistant](https://github.com/Moonfair/ASP_Assistant)：上游代码与设计的最初来源。
 - [MaaFramework](https://github.com/MaaXYZ/MaaFramework)：OCR、模板与特征匹配。
 - [CommunityToolkit.Mvvm](https://github.com/CommunityToolkit/dotnet)：MVVM 基础设施。
 - [Noto Sans SC](https://fonts.google.com/noto/specimen/Noto+Sans+SC)：内置界面字体（子集），SIL Open Font License 1.1，许可文本随字体文件分发。
