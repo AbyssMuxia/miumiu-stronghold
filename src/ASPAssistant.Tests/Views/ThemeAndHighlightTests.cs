@@ -590,6 +590,59 @@ public class ThemeAndHighlightTests(WpfTestHost ui) : IClassFixture<WpfTestHost>
     [Fact]
     public Task Codex_PreservesFiltersAndNavigation() => ui.RunAsync(ClearAndLineupSourceViewTests.VerifyCodex, nameof(Codex_PreservesFiltersAndNavigation));
 
+    // 阶标题右侧的折叠开关：点一下隐藏该阶的干员卡，再点恢复，且不影响其他阶
+    [Fact]
+    public Task OperatorTierHeaders_FoldTheirCards() => ui.RunAsync(() =>
+    {
+        var vm = new OperatorBrowseViewModel();
+        vm.LoadOperators([
+            new() { Name = "一阶甲", Tier = 1 },
+            new() { Name = "一阶乙", Tier = 1 },
+            new() { Name = "二阶甲", Tier = 2 },
+            new() { Name = "二阶乙", Tier = 2 }
+        ]);
+        var view = new OperatorBrowseView { DataContext = vm };
+        var host = new Window { Content = view, Width = 360, Height = 720, Opacity = 0,
+            ShowActivated = false, ShowInTaskbar = false, Left = -20000, Top = -20000 };
+        host.SetResourceReference(Window.BackgroundProperty, "PanelBackgroundBrush");
+        host.Show();
+        try
+        {
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            view.UpdateLayout();
+
+            var toggles = Descendants<System.Windows.Controls.Primitives.ToggleButton>(view)
+                .Where(t => t.Name == "TierFoldToggle").ToList();
+            toggles.Should().HaveCount(2, "每个阶各有一个折叠开关");
+            toggles.Should().OnlyContain(t => t.IsChecked == true, "默认展开");
+            ((System.Windows.Data.CollectionViewGroup)toggles[0].DataContext).Name.Should().Be(1);
+            ((System.Windows.Data.CollectionViewGroup)toggles[1].DataContext).Name.Should().Be(2);
+
+            ItemsPresenter PresenterOf(int index) =>
+                ((StackPanel)VisualTreeHelper.GetParent(toggles[index])).Children.OfType<ItemsPresenter>().Single();
+            List<OperatorCard> CardsOfTier(int tier) => Descendants<OperatorCard>(view)
+                .Where(c => c.DataContext is Operator op && op.Tier == tier).ToList();
+            bool AnyVisible(int tier) => CardsOfTier(tier).Any(c => c.IsVisible);
+
+            CardsOfTier(1).Should().HaveCount(2);
+            AnyVisible(1).Should().BeTrue();
+
+            toggles[0].IsChecked = false;
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            view.UpdateLayout();
+            PresenterOf(0).Visibility.Should().Be(Visibility.Collapsed);
+            AnyVisible(1).Should().BeFalse("一阶卡片已被折叠收起");
+            AnyVisible(2).Should().BeTrue("折叠一阶不影响二阶");
+
+            toggles[0].IsChecked = true;
+            Dispatcher.CurrentDispatcher.Invoke(() => { }, DispatcherPriority.ApplicationIdle);
+            view.UpdateLayout();
+            PresenterOf(0).Visibility.Should().Be(Visibility.Visible);
+            AnyVisible(1).Should().BeTrue("再次点击应恢复展开");
+        }
+        finally { host.Close(); }
+    }, nameof(OperatorTierHeaders_FoldTheirCards));
+
     [Theory]
     [InlineData(GameShopTheme.Terminal, false)]
     [InlineData(GameShopTheme.Terminal, true)]

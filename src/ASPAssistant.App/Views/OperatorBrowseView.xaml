@@ -20,6 +20,51 @@
         <DataTemplate x:Key="ChipTemplate">
             <ToggleButton Style="{StaticResource FilterChipToggle}" />
         </DataTemplate>
+
+        <BooleanToVisibilityConverter x:Key="FoldBoolToVis" />
+
+        <!-- Tier header doubles as a fold toggle: click the row to collapse / expand that tier's cards -->
+        <Style x:Key="TierFoldHeaderToggle" TargetType="ToggleButton">
+            <Setter Property="Background" Value="Transparent" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Cursor" Value="Hand" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToggleButton">
+                        <Border x:Name="foldBackground" Background="{TemplateBinding Background}"
+                                CornerRadius="{DynamicResource RowCornerRadius}" Padding="{TemplateBinding Padding}"
+                                SnapsToDevicePixels="True">
+                            <Grid>
+                                <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
+                                                  VerticalAlignment="Center" />
+                                <Path x:Name="foldChevron" Data="M 0,0 L 4,4 L 8,0" StrokeThickness="1.4"
+                                      Stroke="{DynamicResource TextSecondaryBrush}"
+                                      HorizontalAlignment="Right" VerticalAlignment="Center" Margin="0,0,5,0"
+                                      RenderTransformOrigin="0.5,0.5">
+                                    <Path.RenderTransform>
+                                        <RotateTransform Angle="0" />
+                                    </Path.RenderTransform>
+                                </Path>
+                            </Grid>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="foldBackground" Property="Background" Value="{DynamicResource NeutralHoverBrush}" />
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="False">
+                                <Setter TargetName="foldChevron" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <RotateTransform Angle="-90" />
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </UserControl.Resources>
 
     <DockPanel>
@@ -189,20 +234,33 @@
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.GroupStyle>
                     <GroupStyle>
-                        <GroupStyle.HeaderTemplate>
-                            <DataTemplate>
-                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TierGroupHeader}">
-                                    <ContentControl.Style>
-                                        <Style TargetType="ContentControl">
-                                            <Style.Triggers><DataTrigger Binding="{Binding DataContext.SelectedOperatorSource, RelativeSource={RelativeSource AncestorType=UserControl}}"
-                                                                        Value="{x:Static viewModels:OperatorSourceFilter.Custom}">
-                                                <Setter Property="Visibility" Value="Collapsed" />
-                                            </DataTrigger></Style.Triggers>
-                                        </Style>
-                                    </ContentControl.Style>
-                                </ContentControl>
-                            </DataTemplate>
-                        </GroupStyle.HeaderTemplate>
+                        <GroupStyle.ContainerStyle>
+                            <Style TargetType="{x:Type GroupItem}">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="{x:Type GroupItem}">
+                                            <StackPanel Background="Transparent">
+                                                <ToggleButton x:Name="TierFoldToggle" IsChecked="True"
+                                                              Style="{StaticResource TierFoldHeaderToggle}"
+                                                              AutomationProperties.Name="折叠或展开该阶干员">
+                                                    <ContentControl Content="{Binding}" ContentTemplate="{StaticResource TierGroupHeader}"
+                                                                    IsHitTestVisible="False" Margin="0,0,18,0" />
+                                                </ToggleButton>
+                                                <ItemsPresenter x:Name="TierItemsPresenter"
+                                                                Visibility="{Binding IsChecked, ElementName=TierFoldToggle, Converter={StaticResource FoldBoolToVis}}" />
+                                            </StackPanel>
+                                            <ControlTemplate.Triggers>
+                                                <!-- 自定义自选名单不分阶，保持原来的“不显示阶头”行为 -->
+                                                <DataTrigger Binding="{Binding DataContext.SelectedOperatorSource, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                             Value="{x:Static viewModels:OperatorSourceFilter.Custom}">
+                                                    <Setter TargetName="TierFoldToggle" Property="Visibility" Value="Collapsed" />
+                                                </DataTrigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </GroupStyle.ContainerStyle>
                         <GroupStyle.Panel>
                             <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
                         </GroupStyle.Panel>
