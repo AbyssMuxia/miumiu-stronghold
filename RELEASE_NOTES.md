@@ -11,7 +11,7 @@
 
 ### 兼容性
 
-- 配置目录改为 `%APPDATA%\MiumiuCompanion`。旧目录 `%APPDATA%\HongxueCompanion` 不会自动迁移：升级前请手动复制，或在旧版“设置 → 关于 → 数据”导出配置后在新版导入。
+- 配置目录改为 `%APPDATA%\MiumiuCompanion`。首次启动会自动接管旧目录 `%APPDATA%\HongxueCompanion` 与更早的 `%APPDATA%\ASPAssistant`，旧目录只读保留，无需手动复制。
 - v1.9.4 及更早版本的更新器白名单只认旧 exe 名，无法自动升级到本版本，需要手动下载完整安装包；从本版本起恢复自动更新。
 
 ## 下载与使用

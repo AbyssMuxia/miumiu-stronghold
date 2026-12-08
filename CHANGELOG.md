@@ -14,7 +14,7 @@
 
 ### 兼容性
 
-- 旧配置目录 `%APPDATA%\HongxueCompanion` 不会自动迁移到 `%APPDATA%\MiumiuCompanion`：升级前请手动复制，或在旧版“设置 → 关于 → 数据”导出配置后在新版导入。
+- 升级时自动迁移旧配置：新目录 `%APPDATA%\MiumiuCompanion` 不存在时，启动会依次接管 `%APPDATA%\HongxueCompanion` 与更早的 `%APPDATA%\ASPAssistant`，旧目录只读保留，无需手动复制。
 - v1.9.4 及更早版本的更新器白名单只认旧 exe 名，无法自动升级到本版本，需要手动下载完整安装包；从本版本起恢复自动更新。
 - XAML 资源引用（`pack://application:,,,/MiumiuCompanion;component/...`）与 `assembly=MiumiuCompanion.Core` 已随程序集名同步；`tools/gen_themes.py` 已更新模板并重新生成两套主题，未手改 xaml。
 - `appearance.json` 的 `theme`、`followModeTheme`、`night` 三个字段不再使用，读取时忽略并改存 `nightMode`；旧用户的日间 / 夜间选择回落到日间，界面比例设置不受影响。
