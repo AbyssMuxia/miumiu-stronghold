@@ -1,6 +1,6 @@
 # 更新记录
 
-记录主要功能变化及开发者需要关注的兼容性影响。已发布版本以 [GitHub Releases](https://github.com/bingyunhe/hongxue-stronghold-companion/releases) 为准。
+记录主要功能变化及开发者需要关注的兼容性影响。已发布版本以 [GitHub Releases](https://github.com/AbyssMuxia/miumiu-stronghold/releases) 为准。
 
 ## v1.9.5 · 2026-11-19
 

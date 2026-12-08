@@ -53,7 +53,7 @@
 
 缪缪·卫戍助手是《明日方舟》卫戍协议的侧边辅助工具，读取游戏画面，帮助录入本局信息、标记商店追踪目标，并提供干员和装备查询、阵容管理、阵容规划与站位参考。支持 PC 客户端和 MuMu、雷电 / ADB 连接。
 
-项目原名 ASP Assistant · Arknights。v1.9.4 起根目录主入口改为 `HongxueCompanion.exe`，保留 `ASPAssistant.App.exe` 兼容旧版自动更新和已有快捷方式；主程序与依赖集中到 `app` 文件夹，许可与归属文件集中到 `licenses`。v1.4.0 及之后版本无需先安装 v1.9.3，可直接自动更新；更早版本建议完整下载安装。v1.9.0 起配置保存在 `%APPDATA%\HongxueCompanion`，启动时自动合并旧项目配置，无需手动搬迁阵容。
+项目原名 ASP Assistant · Arknights。v1.9.4 起根目录主入口改为 `HongxueCompanion.exe`，v1.9.5 起统一为 `MiumiuCompanion.exe`；仍保留 `ASPAssistant.App.exe` 以兼容旧版自动更新和已有快捷方式。主程序与依赖集中到 `app` 文件夹，许可与归属文件集中到 `licenses`。v1.4.0 及之后版本无需先安装 v1.9.3，可直接自动更新；更早版本建议完整下载安装。配置自 v1.9.5 起保存在 `%APPDATA%\MiumiuCompanion`；旧目录 `%APPDATA%\HongxueCompanion` 不会自动迁移，升级前请手动复制，或在旧版“设置 → 关于 → 数据”导出后在新版导入。
 
 | 页面 | 内容 |
 | --- | --- |
@@ -68,7 +68,7 @@
 
 1. 从 [Releases](https://github.com/AbyssMuxia/miumiu-stronghold/releases/latest) 的 Assets 下载以 `-win-x64.zip` 结尾的 Windows 包；`Source code` 是源码。
 2. 右键“全部解压”到独立目录，保留全部文件及 `data`、`runtimes` 等文件夹。
-3. 进入解压后的应用目录，双击根目录的 `HongxueCompanion.exe`。若 ZIP 内有同名顶层文件夹，请先打开它，并保留完整的 `app` 文件夹。独立运行包带有 .NET、识别模型和所需运行库。
+3. 进入解压后的应用目录，双击根目录的 `MiumiuCompanion.exe`。若 ZIP 内有同名顶层文件夹，请先打开它，并保留完整的 `app` 文件夹。独立运行包带有 .NET、识别模型和所需运行库。
 4. 首次启动时选择与游戏一致的商店主题；也可在设置中开启自动主题。需要时配置截屏录入和隐藏助手快捷键。
 5. 模拟器用户在设置的“游戏连接…”中选择 MuMu / ADB，再选择对应实例、窗口及游戏屏幕，见[连接说明](#连接-mumu--adb)。
 
@@ -208,7 +208,7 @@
 - 关闭按钮和 Alt+F4 可选择退出程序或收起到托盘，支持记住选择；在“设置 → 界面 → 关闭行为”中可改回每次询问。退出会停止后台识别，收起后可通过托盘图标或已配置的隐藏／显示助手快捷键恢复；弹框点 × 或按 Esc 取消此次关闭。
 - PC 截图在游戏被遮挡或不在前台时暂停；截图期间短暂隐藏辅助及覆盖层。游戏最小化时隐藏标记，恢复后恢复联动收起的辅助，保留用户手动最小化状态。
 - 开发构建跳过更新检查；正式版校验 SHA256 后更新，替换或启动失败尝试回滚并提示。
-- 个人配置保存在 `%APPDATA%\HongxueCompanion`。启动时自动合并旧目录中本项目使用的设置、追踪、阵容及排序，新目录数据优先，旧目录只读保留。新增和修改只写新目录；删除阵容后不会由旧副本重新补回。合并先备份，失败会提示并停止启动；原版专用设置和日志不迁入。
+- 个人配置保存在 `%APPDATA%\MiumiuCompanion`。启动时自动合并旧目录中本项目使用的设置、追踪、阵容及排序，新目录数据优先，旧目录只读保留。新增和修改只写新目录；删除阵容后不会由旧副本重新补回。合并先备份，失败会提示并停止启动；原版专用设置和日志不迁入。
 
 ## 连接 MuMu / ADB
 
@@ -244,8 +244,8 @@ ADB 模式使用 MaaFramework 读取游戏截图，游戏被其他窗口遮挡�
 安装 .NET 8 SDK 后，在 PowerShell 中运行：
 
 ```powershell
-git clone https://github.com/bingyunhe/hongxue-stronghold-companion.git
-cd hongxue-stronghold-companion
+git clone https://github.com/AbyssMuxia/miumiu-stronghold.git
+cd miumiu-stronghold
 dotnet restore ASPAssistant.sln
 dotnet test src/ASPAssistant.Tests/ASPAssistant.Tests.csproj -c Release --filter "Category!=LocalScreenshot"
 dotnet run --project src/ASPAssistant.App
